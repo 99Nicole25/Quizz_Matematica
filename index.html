@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Math Quizz</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: url('https://images.unsplash.com/photo-1711062717294-8902df8cebe3?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NHx8dGFibGVybyUyMHZhYyVDMyVBRG98ZW58MHx8MHx8fDA%3D') no-repeat center center fixed;
+      background-size: cover;
+      color: #000000;
+    }
+
+    .game-container {
+      background: rgb(200, 248, 220);
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      max-width: 750px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.6);
+    }
+
+    h1, h2 {
+      color: rgb(134, 205, 130);
+      text-shadow: 2px 2px rgb(114, 162, 118);
+    }
+
+    .question {
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button {
+      background: rgb(76, 175, 80);
+      border: none;
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+      color: white;
+    }
+
+    button:hover {
+      background: #45a049;
+      transform: scale(1.05);
+    }
+
+    .score {
+      font-weight: bold;
+      margin-top: 20px;
+      font-size: 18px;
+      color: #1b485e;
+    }
+
+    .feedback {
+      font-size: 20px;
+      margin: 20px 0;
+    }
+
+    .decorations {
+      display: flex;
+      justify-content: center;
+      margin-top: 50px;
+    }
+
+    .uc {
+      width: 130px;
+    }
+
+    .start-screen input {
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      width: 60%;
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <!-- Pantalla inicial -->
+    <div id="start-screen" class="start-screen">
+      <h1>🎓 Bienvenido(a) al Quizz de Matemática</h1>
+      <p>Escribe tu nombre para comenzar:</p>
+      <input type="text" id="playerName" placeholder="Tu nombre">
+      <br>
+      <button onclick="startGame()">Empezar</button>
+    </div>
+
+    <!-- Pantalla del quiz -->
+    <div id="quiz" style="display:none;">
+      <h1 id="welcome"></h1>
+      <div class="question" id="question"></div>
+      <div class="options" id="options"></div>
+      <div class="score" id="score">Puntuación: 0</div>
+    </div>
+
+    <!-- Pantalla de feedback -->
+    <div id="feedback-screen" style="display:none;">
+      <div class="feedback" id="feedback"></div>
+      <button onclick="nextQuestion()">Siguiente</button>
+    </div>
+
+    <!-- Decoraciones -->
+    <div class="decorations">
+      <img src="https://www.dehuancayo.com//index.php?view=image&format=raw&type=img&id=284&Itemid=117&option=com_joomgallery" alt="Uc" class="uc">
+    </div>
+  </div>
+
+  <script>
+    const motivational = ["💪 ¡No te rindas!", "🔥 Tú puedes", "✨ Inténtalo otra vez", "🚀 Vamos, a la siguiente"];
+    const questions = [
+      // Nivel Fácil
+      { q: "El número -5 pertenece a:", options: ["Naturales", "Enteros", "Racionales", "Irracionales"], answer: "Enteros" },
+      { q: "Si 3 cuadernos cuestan 12 soles, ¿cuánto costarán 5 cuadernos?", options: ["15 soles", "18 soles", "20 soles", "25 soles"], answer: "20 soles" },
+      { q: "Resuelve: 2/3 + 1/6 =", options: ["1/2", "2/6", "5/6", "3/4"], answer: "5/6" },
+      { q: "Un producto cuesta 200 soles y tiene un descuento del 15%. ¿Cuál es el precio final?", options: ["180 soles", "170 soles", "160 soles", "150 soles"], answer: "170 soles" },
+      // Nivel Medio
+      { q: "Un artículo cuesta 500 soles. Tiene un descuento del 20% y luego otro del 10%. ¿Cuál es su precio final?", options: ["400", "360", "365", "350"], answer: "360" },
+      { q: "Expande y simplifica: (2x + 3)²", options: ["4x² + 12x + 9", "2x² + 9", "2x² + 12x + 9", "4x² + 6x + 9"], answer: "4x² + 12x + 9" },
+      { q: "Expande y simplifica: (x + 2)³", options: ["x³ + 4x² + 6x + 8", "x³ + 2x² + 2x + 8", "x³ + 6x² + 12x + 8", "x³ + 8"], answer: "x³ + 6x² + 12x + 8" },
+      // Nivel Difícil
+      { q: "Factoriza: x³ - 27", options: ["(x - 3)(x² - 3x + 9)", "(x - 9)(x² + 9x + 27)", "(x - 3)(x² + 3x + 9)", "(x - 27)(x² + 27x + 729)"], answer: "(x - 3)(x² + 3x + 9)" },
+      { q: "Resuelve: 3x - 7 = 2x + 5", options: ["x = -12", "x = 7", "x = -7", "x = 12"], answer: "x = 12" },
+      { q: "Resuelve: |x - 4| = 2", options: ["x=2 o x=6", "x=4 o x=-2", "x=1 o x=2", "x=0 o x=4"], answer: "x=2 o x=6" }
+    ];
+
+    let score = 0;
+    let currentQuestion = 0;
+    let player = "";
+
+    function startGame() {
+      const nameInput = document.getElementById("playerName").value.trim();
+      if (nameInput === "") {
+        alert("Por favor, ingresa tu nombre.");
+        return;
+      }
+      player = nameInput;
+      document.getElementById("start-screen").style.display = "none";
+      document.getElementById("quiz").style.display = "block";
+      document.getElementById("welcome").textContent = "¡Bienvenido(a), " + player + "!";
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      if (currentQuestion < questions.length) {
+        document.getElementById("question").textContent = questions[currentQuestion].q;
+        let optionsHtml = "";
+        questions[currentQuestion].options.forEach(opt => {
+          optionsHtml += `<button onclick="checkAnswer('${opt}')">${opt}</button>`;
+        });
+        document.getElementById("options").innerHTML = optionsHtml;
+      } else {
+        document.getElementById("quiz").innerHTML = `<h2>Juego terminado 🎉</h2><p>${player}, tu puntuación final es: ${score}</p><button onclick="restartGame()">Volver a jugar</button>`;
+      }
+    }
+
+    function checkAnswer(answer) {
+      document.getElementById("quiz").style.display = "none";
+      document.getElementById("feedback-screen").style.display = "block";
+
+      if (answer === questions[currentQuestion].answer) {
+        score += 10;
+        document.getElementById("feedback").textContent = "✅ ¡Correcto!";
+      } else {
+        const msg = motivational[Math.floor(Math.random() * motivational.length)];
+        document.getElementById("feedback").textContent = msg;
+      }
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      document.getElementById("feedback-screen").style.display = "none";
+      document.getElementById("quiz").style.display = "block";
+      document.getElementById("score").textContent = "Puntuación: " + score;
+      loadQuestion();
+    }
+
+    function restartGame() {
+      score = 0;
+      currentQuestion = 0;
+      document.getElementById("quiz").style.display = "none";
+      document.getElementById("start-screen").style.display = "block";
+    }
+  </script>
+</body>
+</html>
